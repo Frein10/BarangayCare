@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarangayCare – Clinic Management System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;0,9..40,900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
+        <rect width="38" height="38" rx="12" fill="#2563EB"/>
+        <path d="M19 8v22M8 19h22" stroke="white" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="19" cy="19" r="6" stroke="white" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+      </svg>
+    </div>
+    <h1 class="login-title">BarangayCare</h1>
+    <p class="login-sub">Clinic Management System</p>
+    <div class="login-form">
+      <div class="login-field">
+        <label>Username</label>
+        <div class="login-input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="#94a3b8" stroke-width="1.8"/></svg>
+          <input type="text" id="loginUser" placeholder="Enter username" value="admin" />
+        </div>
+      </div>
+      <div class="login-field">
+        <label>Password</label>
+        <div class="login-input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" stroke="#94a3b8" stroke-width="1.8"/><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="password" id="loginPass" placeholder="••••••••" value="admin123" />
+          <button class="toggle-pass" id="togglePass" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="#94a3b8" stroke-width="1.8"/><circle cx="12" cy="12" r="3" stroke="#94a3b8" stroke-width="1.8"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="login-role-hint">
+        <p>Demo accounts: <strong>admin</strong> / <strong>receptionist</strong> / <strong>doctor</strong> / <strong>pharmacist</strong> (password: same as username + "123")</p>
+      </div>
+      <div id="loginError" class="login-error" style="display:none;">Invalid username or password.</div>
+      <button class="btn btn-primary btn-full login-btn" id="loginBtn">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP SHELL ===== -->
+<div class="app-shell" id="appShell" style="display:none;">
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <svg class="logo-icon" width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <rect width="26" height="26" rx="8" fill="#2563EB"/>
+      <path d="M13 5v16M5 13h16" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span class="logo-text">BarangayCare</span>
+  </div>
+
+  <nav class="sidebar-nav" id="sidebarNav">
+    <!-- populated by JS based on role -->
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-avatar" id="sidebarAvatar">AD</div>
+    <div class="user-info">
+      <span class="user-name" id="sidebarName">Admin User</span>
+      <span class="user-role" id="sidebarRole">Administrator</span>
+    </div>
+    <button class="logout-btn" id="logoutBtn" title="Logout">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><polyline points="16 17 21 12 16 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</aside>
+
+<!-- ===== TOPBAR ===== -->
+<header class="topbar">
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#94a3b8" stroke-width="1.8"/><path d="m21 21-4.35-4.35" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <input type="text" placeholder="Search patients, medicines..." id="globalSearch" />
+  </div>
+  <button class="notif-btn" id="notifBtn" aria-label="Notifications">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="notif-dot" id="notifDot"></span>
+  </button>
+  <div class="notif-dropdown" id="notifDropdown">
+    <div class="notif-header"><h3>Notifications</h3><button id="clearNotif">Clear all</button></div>
+    <div id="notifList"></div>
+  </div>
+</header>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main-content">
+
+  <!-- ====== DASHBOARD PAGE ====== -->
+  <section class="page" id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="page-sub">Overview of clinic activities for today.</p>
+      </div>
+      <div class="date-badge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="#2563EB" stroke-width="1.8"/><path d="M16 2v4M8 2v4M3 10h18" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span id="todayDate"></span>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="#2563EB" stroke-width="1.8"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <div><p class="stat-label">Total Patients Today</p><p class="stat-value" id="dashTotalPatients">0</p></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon yellow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#d97706" stroke-width="1.8"/><path d="M12 6v6l4 2" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <div><p class="stat-label">Waiting Queue</p><p class="stat-value" id="dashQueueCount">0</p></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#dc2626" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+        <div><p class="stat-label">Medicines Low Stock</p><p class="stat-value" id="dashLowStock">0</p></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><polyline points="17 6 23 6 23 12" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div><p class="stat-label">Daily Sales</p><p class="stat-value" id="dashSales">₱0</p></div>
+      </div>
+    </div>
+    <div class="dashboard-bottom">
+      <div class="card recent-patients-card">
+        <div class="card-header">
+          <div><h2>Recent Patients</h2><p class="card-sub">Latest patient registrations and visits.</p></div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="#94a3b8" stroke-width="1.8"/></svg>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Patient Name</th><th>ID</th><th>Status</th></tr></thead>
+          <tbody id="dashRecentPatients"></tbody>
+        </table>
+      </div>
+      <div class="card queue-status-card">
+        <div class="card-header">
+          <div><h2>Queue Status</h2><p class="card-sub">Current waiting lines.</p></div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="now-serving-box">
+          <p class="now-serving-label">NOW SERVING</p>
+          <p class="now-serving-number" id="dashServingNum">—</p>
+          <p class="now-serving-name" id="dashServingName">No patient</p>
+        </div>
+        <p class="next-label">Next in line</p>
+        <div id="dashQueueList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== REGISTRATION PAGE ====== -->
+  <section class="page" id="page-registration">
+    <div class="page-header">
+      <div><h1>Patient Registration</h1><p class="page-sub">Manage patient records and medical history.</p></div>
+      <button class="btn btn-primary" id="addPatientBtn">+ Add New Patient</button>
+    </div>
+    <div class="card form-card" id="newPatientForm" style="display:none;">
+      <h2 class="form-title">New Patient Details</h2>
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name *</label><input type="text" placeholder="e.g. Juan Dela Cruz" id="newName"/></div>
+        <div class="form-group"><label>Date of Birth</label><input type="date" id="newDob"/></div>
+        <div class="form-group"><label>Gender *</label><select id="newGender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div class="form-group"><label>Contact Number</label><input type="text" placeholder="09XXXXXXXXX" id="newContact"/></div>
+        <div class="form-group span-2"><label>Address</label><input type="text" placeholder="Complete address" id="newAddress"/></div>
+        <div class="form-group"><label>Senior Citizen / PWD</label><select id="newCategory"><option value="regular">Regular</option><option value="senior">Senior Citizen</option><option value="pwd">PWD</option></select></div>
+        <div class="form-group span-2"><label>Medical History / Allergies</label><textarea rows="3" placeholder="Known allergies or past medical conditions..." id="newMedHistory"></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-ghost" id="cancelPatientBtn">Cancel</button>
+        <button class="btn btn-primary" id="savePatientBtn">Save Patient</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-toolbar">
+        <div class="search-wrap sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#94a3b8" stroke-width="1.8"/><path d="m21 21-4.35-4.35" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="Search by name or ID..." id="regSearch"/>
+        </div>
+        <div class="btn-group">
+          <select class="btn btn-outline" id="regFilterGender"><option value="">All Genders</option><option>Male</option><option>Female</option><option>Other</option></select>
+          <select class="btn btn-outline" id="regFilterCategory"><option value="">All Categories</option><option value="regular">Regular</option><option value="senior">Senior Citizen</option><option value="pwd">PWD</option></select>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Patient ID</th><th>Name</th><th>Age / Gender</th><th>Contact</th><th>Category</th><th>Last Visit</th><th>Actions</th></tr></thead>
+        <tbody id="regTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ====== QUEUE PAGE ====== -->
+  <section class="page" id="page-queue">
+    <div class="page-header">
+      <div><h1>Queue Management</h1><p class="page-sub">Manage patient flow and consultation order.</p></div>
+      <div class="btn-group">
+        <button class="btn btn-outline" id="openQueueMonitorBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2" y="3" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Queue Monitor
+        </button>
+        <button class="btn btn-outline" id="announceBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Announce Again
+        </button>
+        <button class="btn btn-primary" id="callNextBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="white" stroke-width="1.8"/><polygon points="10 8 16 12 10 16 10 8" fill="white"/></svg>
+          Call Next Patient
+        </button>
+      </div>
+    </div>
+    <div class="queue-top-bar">
+      <div class="btn-group">
+        <button class="btn btn-sm btn-outline" id="addRegularTicketBtn">+ Regular Ticket</button>
+        <button class="btn btn-sm btn-yellow" id="addPriorityTicketBtn">★ Priority Ticket</button>
+      </div>
+      <div class="queue-stats-row">
+        <span class="qstat"><span id="qStatWaiting">0</span> Waiting</span>
+        <span class="qstat qstat-priority"><span id="qStatPriority">0</span> Priority</span>
+        <span class="qstat qstat-done"><span id="qStatDone">0</span> Done Today</span>
+      </div>
+    </div>
+    <div class="queue-layout">
+      <div class="card now-serving-full">
+        <p class="now-serving-label">NOW SERVING</p>
+        <p class="queue-big-number" id="queueCurrentNum">—</p>
+        <p class="queue-big-name" id="queueCurrentName">No current patient</p>
+        <div class="queue-status-indicator" id="queueStatusIndicator"></div>
+        <div class="queue-actions">
+          <button class="btn btn-outline btn-round" id="markDoneBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Mark Done
+          </button>
+          <button class="btn btn-outline btn-round" id="markMissedBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><path d="m15 9-6 6M9 9l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Missed
+          </button>
+          <button class="btn btn-primary btn-round" id="toConsultationBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="white" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="7" r="4" stroke="white" stroke-width="1.8"/></svg>
+            To Consultation
+          </button>
+        </div>
+      </div>
+      <div class="card waiting-list-card">
+        <div class="card-header">
+          <h2>Waiting List</h2>
+          <span class="badge-count" id="waitingCount">0 waiting</span>
+        </div>
+        <div id="waitingList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== CONSULTATION PAGE ====== -->
+  <section class="page" id="page-consultation">
+    <div class="page-header">
+      <div><h1>Consultation</h1><p class="page-sub">Record diagnosis and prescribe medicines.</p></div>
+      <div class="btn-group">
+        <button class="btn btn-outline" id="printRxBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><polyline points="6 9 6 2 18 2 18 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="6" y="14" width="12" height="8" rx="1" stroke="currentColor" stroke-width="1.8"/></svg>
+          Print Rx
+        </button>
+        <button class="btn btn-primary" id="completeConsultBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Complete Consultation
+        </button>
+      </div>
+    </div>
+    <div class="consultation-layout">
+      <div class="card patient-info-card">
+        <div class="consult-patient-header">
+          <h2>Current Patient</h2>
+          <span class="queue-tag" id="consultQueueTag">—</span>
+        </div>
+        <h3 class="consult-name" id="consultPatientName">No patient selected</h3>
+        <p class="consult-meta" id="consultPatientMeta">Select a patient from queue</p>
+        <div class="vitals" id="consultVitals">
+          <div class="vital-row"><span>Weight</span>
+            <div class="vital-input-wrap"><input type="text" class="vital-input" id="vWeight" placeholder="kg"/></div>
+          </div>
+          <div class="vital-row"><span>Blood Pressure</span>
+            <div class="vital-input-wrap"><input type="text" class="vital-input" id="vBP" placeholder="mmHg"/></div>
+          </div>
+          <div class="vital-row"><span>Temperature</span>
+            <div class="vital-input-wrap"><input type="text" class="vital-input" id="vTemp" placeholder="°C"/></div>
+          </div>
+          <div class="vital-row"><span>Pulse Rate</span>
+            <div class="vital-input-wrap"><input type="text" class="vital-input" id="vPulse" placeholder="bpm"/></div>
+          </div>
+        </div>
+        <div class="med-history-block">
+          <p class="med-history-label">Medical History</p>
+          <p class="med-history-text" id="consultMedHistory">—</p>
+        </div>
+      </div>
+      <div class="consult-right">
+        <div class="card consult-section">
+          <label class="section-label">Chief Complaint &amp; Symptoms</label>
+          <textarea rows="3" id="chiefComplaint" placeholder="Patient's chief complaint..."></textarea>
+        </div>
+        <div class="card consult-section">
+          <label class="section-label">Diagnosis</label>
+          <textarea rows="2" id="diagnosis" placeholder="Diagnosis..."></textarea>
+        </div>
+        <div class="card consult-section">
+          <div class="section-header-row">
+            <label class="section-label">Prescription</label>
+            <button class="btn btn-sm btn-blue-soft" id="addMedBtn">+ Add Medicine</button>
+          </div>
+          <table class="data-table" id="prescTable">
+            <thead><tr><th>Medicine</th><th>Dosage</th><th>Duration</th><th></th></tr></thead>
+            <tbody id="prescBody"></tbody>
+          </table>
+        </div>
+        <div class="card consult-section">
+          <label class="section-label">Doctor's Notes</label>
+          <textarea rows="3" id="doctorNotes" placeholder="Instructions and follow-up notes..."></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== BILLING PAGE ====== -->
+  <section class="page" id="page-billing">
+    <div class="page-header">
+      <div><h1>Billing &amp; POS</h1><p class="page-sub">Process payments for consultations and medicines.</p></div>
+      <button class="btn btn-outline" id="viewTransHistoryBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 20h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Transaction History
+      </button>
+    </div>
+    <div class="billing-layout">
+      <div class="card billing-items-card">
+        <div class="billing-patient-row">
+          <div class="billing-patient-info">
+            <span class="billing-patient-label">Patient</span>
+            <span class="billing-patient-name" id="billingPatientName">Walk-in Patient</span>
+          </div>
+          <div class="discount-toggle-row">
+            <label class="toggle-label">
+              <input type="checkbox" id="seniorToggle"/>
+              <span class="toggle-track"></span>
+              <span>Senior / PWD (20% disc.)</span>
+            </label>
+          </div>
+        </div>
+        <div class="search-wrap sm" style="margin-bottom:1rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#94a3b8" stroke-width="1.8"/><path d="m21 21-4.35-4.35" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="Search & add item..." id="billingSearch"/>
+        </div>
+        <div id="billingSearchResults" class="billing-search-results" style="display:none;"></div>
+        <table class="data-table billing-table">
+          <thead><tr><th>Item Description</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr></thead>
+          <tbody id="billingBody"></tbody>
+        </table>
+      </div>
+      <div class="card payment-summary-card">
+        <h2 class="payment-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="21" r="1" fill="#1e293b"/><circle cx="20" cy="21" r="1" fill="#1e293b"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Payment Summary
+        </h2>
+        <div class="summary-row"><span>Subtotal</span><span id="subtotal">₱0.00</span></div>
+        <div class="summary-row discount" id="discountRow" style="display:none;"><span>Discount (20%)</span><span id="discountAmt">-₱0.00</span></div>
+        <div class="summary-row total"><span>Total Due</span><span id="totalDue">₱0.00</span></div>
+        <label class="input-label">Cash Received (₱)</label>
+        <input type="number" class="cash-input" id="cashReceived" placeholder="0.00" min="0" step="0.01"/>
+        <div class="summary-row change"><span>Change</span><span id="changeAmt">₱0.00</span></div>
+        <button class="btn btn-primary btn-full" id="processPaymentBtn">Process Payment</button>
+        <button class="btn btn-outline btn-full" style="margin-top:.6rem;" id="printReceiptBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><polyline points="6 9 6 2 18 2 18 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="6" y="14" width="12" height="8" rx="1" stroke="currentColor" stroke-width="1.8"/></svg>
+          Print Receipt
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== INVENTORY PAGE ====== -->
+  <section class="page" id="page-inventory">
+    <div class="page-header">
+      <div><h1>Medicine Inventory</h1><p class="page-sub">Manage medicines, supplies, and stock levels.</p></div>
+      <button class="btn btn-primary" id="addMedicineBtn">+ Add Medicine</button>
+    </div>
+    <div class="inv-stats">
+      <div class="inv-stat-card blue"><span class="inv-big" id="invTotalItems">0</span><div><p class="inv-stat-title">Total Items</p><p class="inv-stat-sub">In Inventory</p></div></div>
+      <div class="inv-stat-card red">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="#dc2626" stroke-width="1.8"/><line x1="12" y1="9" x2="12" y2="13" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/><line x1="12" y1="17" x2="12.01" y2="17" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <div><p class="inv-stat-title">Low Stock</p><p class="inv-stat-sub" id="invLowStockSub">0 items need restock</p></div>
+      </div>
+      <div class="inv-stat-card yellow"><span class="inv-big yellow-text" id="invExpiringCount">0</span><div><p class="inv-stat-title">Expiring Soon</p><p class="inv-stat-sub">Within 30 days</p></div></div>
+    </div>
+    <div class="card">
+      <div class="table-toolbar">
+        <div class="search-wrap sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#94a3b8" stroke-width="1.8"/><path d="m21 21-4.35-4.35" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="Search medicines by name or code..." id="invSearch"/>
+        </div>
+        <div class="btn-group">
+          <select class="btn btn-outline" id="invStatusFilter">
+            <option value="">All Status</option>
+            <option value="instock">In Stock</option>
+            <option value="lowstock">Low Stock</option>
+            <option value="critical">Critical</option>
+          </select>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Item Code</th><th>Medicine Name</th><th>Stock Level</th><th>Expiry Date</th><th>Supplier</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="invTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ====== STAFF PAGE ====== -->
+  <section class="page" id="page-staff">
+    <div class="page-header">
+      <div><h1>Doctor &amp; Staff Management</h1><p class="page-sub">Manage clinic personnel, roles, and schedules.</p></div>
+      <button class="btn btn-primary" id="addStaffBtn">+ Add Staff</button>
+    </div>
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="stat-card"><div class="stat-icon blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="#2563EB" stroke-width="1.8"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round"/></svg></div><div><p class="stat-label">Total Staff</p><p class="stat-value" id="staffTotal">0</p></div></div>
+      <div class="stat-card"><div class="stat-icon green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><p class="stat-label">Doctors</p><p class="stat-value" id="staffDoctors">0</p></div></div>
+      <div class="stat-card"><div class="stat-icon yellow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#d97706" stroke-width="1.8"/><path d="M12 6v6l4 2" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/></svg></div><div><p class="stat-label">On Duty Today</p><p class="stat-value" id="staffOnDuty">0</p></div></div>
+    </div>
+    <div class="card">
+      <div class="table-toolbar">
+        <div class="search-wrap sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#94a3b8" stroke-width="1.8"/><path d="m21 21-4.35-4.35" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/></svg><input type="text" placeholder="Search staff..." id="staffSearch"/></div>
+        <select class="btn btn-outline" id="staffRoleFilter"><option value="">All Roles</option><option>Doctor</option><option>Receptionist</option><option>Pharmacist</option><option>Nurse</option></select>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Staff ID</th><th>Name</th><th>Role</th><th>Specialization</th><th>Schedule</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="staffTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ====== REPORTS PAGE ====== -->
+  <section class="page" id="page-reports">
+    <div class="page-header">
+      <div><h1>Clinic Reports</h1><p class="page-sub">View analytics and generate summaries.</p></div>
+      <div class="btn-group">
+        <select class="btn btn-outline" id="reportRange">
+          <option value="week">This Week</option>
+          <option value="month">This Month</option>
+        </select>
+        <button class="btn btn-primary" id="exportReportBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="white" stroke-width="1.8" stroke-linecap="round"/><polyline points="7 10 12 15 17 10" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="15" x2="12" y2="3" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Export PDF
+        </button>
+      </div>
+    </div>
+    <div class="reports-charts">
+      <div class="card chart-card"><h2>Patient Visits</h2><canvas id="visitsChart" width="400" height="200"></canvas></div>
+      <div class="card chart-card"><h2>Daily Revenue</h2><canvas id="revenueChart" width="400" height="200"></canvas></div>
+    </div>
+    <div class="card" style="margin-top:1.25rem;">
+      <h2 style="margin-bottom:1rem;">Top Medicines Dispensed</h2>
+      <div class="top-meds-grid" id="topMedsGrid"></div>
+    </div>
+    <div class="card" style="margin-top:1.25rem;">
+      <div class="card-header"><div><h2>Daily Sales Summary</h2><p class="card-sub">Recent transactions</p></div></div>
+      <table class="data-table">
+        <thead><tr><th>Date</th><th>Transactions</th><th>Total Revenue</th><th>Discounts Given</th></tr></thead>
+        <tbody id="salesSummaryBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ====== ADMIN: USER MANAGEMENT ====== -->
+  <section class="page" id="page-usermgmt">
+    <div class="page-header">
+      <div><h1>User Management</h1><p class="page-sub">Manage system users and their access roles.</p></div>
+      <button class="btn btn-primary" id="addUserBtn">+ Add User</button>
+    </div>
+    <div class="card">
+      <table class="data-table">
+        <thead><tr><th>Username</th><th>Full Name</th><th>Role</th><th>Last Login</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="userTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+</div><!-- end app-shell -->
+
+<!-- ===== MODALS ===== -->
+
+<!-- Add Medicine to Prescription Modal -->
+<div class="modal-overlay" id="addMedModal">
+  <div class="modal">
+    <h2>Add Medicine to Prescription</h2>
+    <div class="form-group"><label>Medicine Name</label><input type="text" id="modalMedName" placeholder="e.g. Amoxicillin 500mg"/></div>
+    <div class="form-grid-2">
+      <div class="form-group"><label>Dosage</label><input type="text" id="modalDosage" placeholder="e.g. 1 tab 3x a day"/></div>
+      <div class="form-group"><label>Duration</label><input type="text" id="modalDuration" placeholder="e.g. 7 days"/></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelMedModal">Cancel</button>
+      <button class="btn btn-primary" id="saveMedModal">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Medicine Inventory Modal -->
+<div class="modal-overlay" id="addInventoryModal">
+  <div class="modal modal-lg">
+    <h2 id="invModalTitle">Add Medicine</h2>
+    <div class="form-grid-2">
+      <div class="form-group"><label>Medicine Name *</label><input type="text" id="invMedName" placeholder="e.g. Paracetamol 500mg"/></div>
+      <div class="form-group"><label>Item Code</label><input type="text" id="invMedCode" placeholder="Auto-generated"/></div>
+      <div class="form-group"><label>Stock Level *</label><input type="number" id="invMedStock" placeholder="0" min="0"/></div>
+      <div class="form-group"><label>Low Stock Threshold</label><input type="number" id="invMedThreshold" placeholder="20" min="0"/></div>
+      <div class="form-group"><label>Unit Price (₱)</label><input type="number" id="invMedPrice" placeholder="0.00" step="0.01" min="0"/></div>
+      <div class="form-group"><label>Expiry Date *</label><input type="date" id="invMedExpiry"/></div>
+      <div class="form-group"><label>Supplier</label><input type="text" id="invMedSupplier" placeholder="Supplier name"/></div>
+      <div class="form-group"><label>Category</label><select id="invMedCategory"><option>Analgesic</option><option>Antibiotic</option><option>Antihypertensive</option><option>Antidiabetic</option><option>Antihistamine</option><option>Vitamin/Supplement</option><option>Other</option></select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelInvModal">Cancel</button>
+      <button class="btn btn-primary" id="saveInvModal">Save Medicine</button>
+    </div>
+  </div>
+</div>
+
+<!-- Patient View/Edit Modal -->
+<div class="modal-overlay" id="patientModal">
+  <div class="modal modal-lg">
+    <div class="modal-patient-header">
+      <div>
+        <h2 id="patientModalTitle">Patient Details</h2>
+        <p id="patientModalId" class="modal-sub"></p>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-sm btn-blue-soft" id="patientModalEditBtn">Edit</button>
+        <button class="btn btn-sm btn-primary" id="patientModalQueueBtn">Add to Queue</button>
+      </div>
+    </div>
+    <div class="patient-detail-grid">
+      <div class="patient-detail-block"><span class="pdb-label">Full Name</span><span class="pdb-val" id="pdName">—</span></div>
+      <div class="patient-detail-block"><span class="pdb-label">Date of Birth</span><span class="pdb-val" id="pdDob">—</span></div>
+      <div class="patient-detail-block"><span class="pdb-label">Age</span><span class="pdb-val" id="pdAge">—</span></div>
+      <div class="patient-detail-block"><span class="pdb-label">Gender</span><span class="pdb-val" id="pdGender">—</span></div>
+      <div class="patient-detail-block"><span class="pdb-label">Contact</span><span class="pdb-val" id="pdContact">—</span></div>
+      <div class="patient-detail-block"><span class="pdb-label">Category</span><span class="pdb-val" id="pdCategory">—</span></div>
+      <div class="patient-detail-block span-2"><span class="pdb-label">Address</span><span class="pdb-val" id="pdAddress">—</span></div>
+      <div class="patient-detail-block span-2"><span class="pdb-label">Medical History</span><span class="pdb-val" id="pdMedHistory">—</span></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" id="closePatientModal">Close</button></div>
+  </div>
+</div>
+
+<!-- Add/Edit Staff Modal -->
+<div class="modal-overlay" id="staffModal">
+  <div class="modal modal-lg">
+    <h2 id="staffModalTitle">Add Staff Member</h2>
+    <div class="form-grid-2">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="staffName" placeholder="Full name"/></div>
+      <div class="form-group"><label>Role *</label><select id="staffRole"><option value="">Select role</option><option>Doctor</option><option>Receptionist</option><option>Pharmacist</option><option>Nurse</option></select></div>
+      <div class="form-group"><label>Specialization</label><input type="text" id="staffSpec" placeholder="e.g. General Medicine"/></div>
+      <div class="form-group"><label>Contact Number</label><input type="text" id="staffContact" placeholder="09XXXXXXXXX"/></div>
+      <div class="form-group"><label>Schedule</label><input type="text" id="staffSchedule" placeholder="e.g. Mon–Fri 8am–5pm"/></div>
+      <div class="form-group"><label>Status</label><select id="staffStatus"><option value="active">Active / On Duty</option><option value="off">Off Duty</option><option value="leave">On Leave</option></select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelStaffModal">Cancel</button>
+      <button class="btn btn-primary" id="saveStaffModal">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <h2 id="userModalTitle">Add System User</h2>
+    <div class="form-group" style="margin-bottom:.85rem;"><label>Full Name *</label><input type="text" id="newUserName" placeholder="Full name"/></div>
+    <div class="form-group" style="margin-bottom:.85rem;"><label>Username *</label><input type="text" id="newUserUsername" placeholder="Username"/></div>
+    <div class="form-group" style="margin-bottom:.85rem;"><label>Password *</label><input type="password" id="newUserPass" placeholder="Password"/></div>
+    <div class="form-group" style="margin-bottom:.85rem;"><label>Role *</label><select id="newUserRole"><option value="">Select role</option><option value="admin">Admin</option><option value="receptionist">Receptionist</option><option value="doctor">Doctor</option><option value="pharmacist">Pharmacist</option></select></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelUserModal">Cancel</button>
+      <button class="btn btn-primary" id="saveUserModal">Create User</button>
+    </div>
+  </div>
+</div>
+
+<!-- Transaction History Modal -->
+<div class="modal-overlay" id="transHistoryModal">
+  <div class="modal modal-xl">
+    <div class="modal-patient-header">
+      <h2>Transaction History</h2>
+      <div class="search-wrap sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#94a3b8" stroke-width="1.8"/><path d="m21 21-4.35-4.35" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/></svg><input type="text" placeholder="Search transactions..." id="transSearch"/></div>
+    </div>
+    <table class="data-table" style="margin-top:.75rem;">
+      <thead><tr><th>Txn ID</th><th>Date & Time</th><th>Patient</th><th>Items</th><th>Total</th><th>Discount</th><th>Cashier</th></tr></thead>
+      <tbody id="transTableBody"></tbody>
+    </table>
+    <div class="modal-actions"><button class="btn btn-ghost" id="closeTransModal">Close</button></div>
+  </div>
+</div>
+
+<!-- Queue Monitor Window (fullscreen popup) -->
+<div class="modal-overlay" id="queueMonitorModal">
+  <div class="queue-monitor">
+    <div class="qm-header">
+      <div class="qm-logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="8" fill="white" fill-opacity="0.2"/><path d="M14 5v18M5 14h18" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>
+        BarangayCare
+      </div>
+      <div class="qm-date" id="qmDate"></div>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,.2);color:white;border:none;" id="closeQueueMonitor">✕ Close</button>
+    </div>
+    <div class="qm-body">
+      <div class="qm-now">
+        <div class="qm-section-label">NOW SERVING</div>
+        <div class="qm-big-number" id="qmNowNum">—</div>
+        <div class="qm-big-name" id="qmNowName">No current patient</div>
+      </div>
+      <div class="qm-next">
+        <div class="qm-section-label">NEXT IN LINE</div>
+        <div id="qmNextList" class="qm-next-list"></div>
+      </div>
+    </div>
+    <div class="qm-ticker" id="qmTicker">Welcome to BarangayCare Clinic</div>
+  </div>
+</div>
+
+<!-- Receipt Print View -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="modal">
+    <div id="receiptContent" class="receipt"></div>
+    <div class="modal-actions no-print">
+      <button class="btn btn-ghost" id="closeReceiptModal">Close</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- Prescription Print View -->
+<div class="modal-overlay" id="rxModal">
+  <div class="modal">
+    <div id="rxContent" class="rx-print"></div>
+    <div class="modal-actions no-print">
+      <button class="btn btn-ghost" id="closeRxModal">Close</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Ticket Modal -->
+<div class="modal-overlay" id="addTicketModal">
+  <div class="modal">
+    <h2 id="ticketModalTitle">Issue Queue Ticket</h2>
+    <div class="form-group" style="margin-bottom:.85rem;">
+      <label>Select Patient</label>
+      <select id="ticketPatientSelect"><option value="">Walk-in (no record)</option></select>
+    </div>
+    <div class="form-group" style="margin-bottom:.85rem;">
+      <label>Ticket Type</label>
+      <select id="ticketType"><option value="regular">Regular</option><option value="priority">Priority (Senior/PWD)</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelTicketModal">Cancel</button>
+      <button class="btn btn-primary" id="saveTicketModal">Issue Ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
